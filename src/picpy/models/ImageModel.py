@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional, Deque, Callable, List, Tuple
 from collections import deque
 from picpy.utils.logger import logger
+from picpy.models.image_metadata import ImageMetadata
 
 
 def default_listener(): return logger.debug("Listener activado")
@@ -34,8 +35,8 @@ class ImageModel:
 
         self._original_image: np.ndarray | None = None
         self._history: Deque[np.ndarray] = deque(maxlen=5)
-        self.path: Path | str
         self._listeners: List[Callable[[], None]] = []
+        self.image_metadata = ImageMetadata()
         self.add_listener(default_listener)
 
     @property
@@ -59,6 +60,8 @@ class ImageModel:
             Copia de la matriz de la imagen actual; None si no hay ninguna imagen
         """
         if not self.has_image:
+            logger.debug(
+                "Se intentó obtener una imagen pero se devolvió un valor nulo")
             return None
         return self._history[0].copy()
 
@@ -78,8 +81,10 @@ class ImageModel:
         """Notifica a los Listeners
         """
         for listener in self._listeners:
+            logger.debug(f"Llamando listener {listener.__name__}()")
             listener()
 
+    @logger.catch
     def load_image(self, path: Path | str):
         """Carga una imagen al modelo y la establece como valor inicial
 
@@ -89,11 +94,14 @@ class ImageModel:
         path : Path | str
             Ruta de la imagen a cargar
         """
-
-        if isinstance(path, Path):
-            path = path.absolute()
-        self.path = path
+        path = Path(path)
+        path = path.absolute()
         image = Image.open(path)
+
+        self.image_metadata.path = Path(path)
+        self.image_metadata.name = path.name
+        self.image_metadata.size = image.size
+
         image_array = np.asarray(image.convert("RGB"))
         self._history.clear()
         self._push_state(image_array)

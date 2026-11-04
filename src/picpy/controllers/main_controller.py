@@ -47,9 +47,7 @@ class MainController:
         if model is None:
             return
 
-        self.view.status_bar.image_metadata.size = model.get_current_as_pil().size  # type: ignore
-        self.view.status_bar.image_metadata.name = str(Path(model.path).name)
-        self.view.status_bar.image_metadata.path = Path(model.path)
+        self.view.status_bar.image_metadata = model.image_metadata
         self.view.status_bar._build_ui()
         self.view.display.set_model(model)
 

@@ -4,6 +4,7 @@ from tkinter import Misc
 from typing import Any
 from picpy.models.image_metadata import ImageMetadata
 from picpy.views.globals.labeled_frame import LabeledFrame
+from picpy.utils.logger import logger
 
 
 class VarFrame(ttk.Frame):
@@ -13,6 +14,7 @@ class VarFrame(ttk.Frame):
         super().__init__(master, padding=5, *args, **kwargs)
         self._build_ui()
 
+    @logger.catch
     def _build_ui(self):
         varname_frame = LabeledFrame(
             self, text=self.var_name, padding=(15, 5))

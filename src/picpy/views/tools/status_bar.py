@@ -4,15 +4,22 @@ from tkinter import Misc
 from picpy.models.image_metadata import ImageMetadata
 from picpy.views.globals.var_frame import VarFrame
 from typing import Tuple
+from picpy.utils.logger import logger
 
 
 class StatusBar(ttk.Frame):
-    def __init__(self, master: Misc, image_metadata: ImageMetadata, padding: int | Tuple[int, int] = 5, *args, **kwargs) -> None:
+    def __init__(self, master: Misc, image_metadata: ImageMetadata = ImageMetadata(), padding: int | Tuple[int, int] = 5, *args, **kwargs) -> None:
         self.image_metadata = image_metadata
         super().__init__(master, padding=padding, *args, **kwargs)
 
         self._build_ui()
 
+    @logger.catch
+    def refresh(self):
+        self.destroy()
+        self._build_ui()
+
+    @logger.catch
     def _build_ui(self):
         metadata = self.image_metadata
         var_frames = [

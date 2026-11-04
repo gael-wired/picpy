@@ -22,7 +22,7 @@ class MainView(ttk.Frame):
         self.toolbox = ToolBox(self, [])
         self.display = TkImage(self)
         self.loaded_images = LoadedImages(self)
-        self.status_bar = StatusBar(self, ImageMetadata())
+        self.status_bar = StatusBar(self)
 
         self.toolbox.grid(row=1, column=0, rowspan=2, sticky=c.NS)
         self.display.grid(row=1, column=1, sticky=c.NSEW)

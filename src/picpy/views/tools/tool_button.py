@@ -22,6 +22,7 @@ class ToolButton(ttk.Button):
 
         self._build_ui()
 
+    @logger.catch
     def _build_ui(self):
         self.configure(image=self.icon)  # pyright: ignore[reportArgumentType]
         if self.description:
@@ -32,6 +33,7 @@ class ToolButton(ttk.Button):
 
     def _notify_listeners(self):
         for listener in self._listeners:
+            logger.debug(f"Llamando listener {listener.__name__}()")
             listener(self.action)
 
     def _log_click(self, action) -> None:

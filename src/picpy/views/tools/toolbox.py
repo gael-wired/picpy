@@ -37,6 +37,7 @@ class ToolBox(ttk.Frame):
 
         self._build_ui()
 
+    @logger.catch
     def _build_ui(self) -> None:
         for index, tool in enumerate(self.tools):
             button = self._create_button(tool)
@@ -61,6 +62,7 @@ class ToolBox(ttk.Frame):
 
     def _notify_listeners(self, action: str) -> None:
         for listener in self._listeners:
+            logger.debug(f"Llamando listener {listener.__name__}({action})")
             listener(action)
 
 

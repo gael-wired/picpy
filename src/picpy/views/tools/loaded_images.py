@@ -24,6 +24,7 @@ class LoadedImages(ttk.Frame):
 
     def _notify_listeners(self, index: int):
         for listener in self._listeners:
+            logger.debug(f"Llamando listener {listener.__name__}({index})")
             listener(index)
 
     def set_on_load_image(self, callback: Callable[[], None]) -> None:
@@ -52,6 +53,7 @@ class LoadedImages(ttk.Frame):
             tk_image.pack(fill=c.X, pady=2)
             self._tk_images.append(tk_image)
 
+    @logger.catch
     def _build_ui(self) -> None:
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=0)

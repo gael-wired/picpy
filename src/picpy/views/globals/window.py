@@ -25,7 +25,9 @@ class Window(ttk.Window):
 
         self.theme_mode = config["GUI"]["mode"]
 
+    @logger.catch
     def mainloop(self, n: int = 0) -> None:
+        logger.info("Abriendo ventana principal")
         return super().mainloop(n)
 
 
