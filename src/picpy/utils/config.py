@@ -17,6 +17,8 @@ def is_dark():
     return mode == "dark"
 
 
+HOME_DIR = Path.home()
+
 if __name__ == "__main__":
     import pprint
 

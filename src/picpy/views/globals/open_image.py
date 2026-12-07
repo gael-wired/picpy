@@ -3,6 +3,7 @@ from tkinter import filedialog, messagebox
 from PIL import UnidentifiedImageError
 
 from picpy.models.ImageModel import ImageModel
+from picpy.utils.config import HOME_DIR
 from picpy.utils.logger import logger
 
 IMAGE_FILETYPES = [("Imágenes", "*.png *.jpg *.jpeg *.bmp")]
@@ -11,7 +12,7 @@ IMAGE_FILETYPES = [("Imágenes", "*.png *.jpg *.jpeg *.bmp")]
 @logger.catch
 def load_images_from_dialog() -> list[ImageModel]:
     """Abre el diálogo de archivos y devuelve un ImageModel por cada imagen válida."""
-    paths = filedialog.askopenfilenames(filetypes=IMAGE_FILETYPES)
+    paths = filedialog.askopenfilenames(filetypes=IMAGE_FILETYPES, initialdir=HOME_DIR)
     models: list[ImageModel] = []
 
     for path in paths:
