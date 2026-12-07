@@ -12,12 +12,12 @@ class StatusBar(ttk.Frame):
     def __init__(
         self,
         master: Misc,
-        image_metadata: ImageMetadata = ImageMetadata(),
+        image_metadata: ImageMetadata | None = None,
         padding: int | tuple[int, int] = 5,
         *args,
         **kwargs,
     ) -> None:
-        self.image_metadata = image_metadata
+        self.image_metadata = image_metadata or ImageMetadata()
         super().__init__(master, padding=padding, **kwargs)
 
         self._build_ui()
@@ -25,6 +25,12 @@ class StatusBar(ttk.Frame):
     @logger.catch
     def refresh(self):
         self.destroy()
+        self._build_ui()
+
+    def set_image_metadata(self, image_metadata: ImageMetadata) -> None:
+        self.image_metadata = image_metadata
+        for child in self.winfo_children():
+            child.destroy()
         self._build_ui()
 
     @logger.catch
