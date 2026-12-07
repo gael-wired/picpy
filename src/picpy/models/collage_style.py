@@ -1,15 +1,14 @@
 from dataclasses import dataclass, field
-from typing import Tuple
 
 
 @dataclass
 class CollageStyle:
-    border_size: Tuple[int, int] = field(default_factory=lambda: (50, 50))
-    sizing: Tuple[int, int] = field(default_factory=lambda: (50, 50))
-    collage_size: Tuple[int, int] = field(default_factory=lambda: (1920, 1080))
+    border_size: tuple[int, int] = field(default_factory=lambda: (50, 50))
+    sizing: tuple[int, int] = field(default_factory=lambda: (50, 50))
+    collage_size: tuple[int, int] = field(default_factory=lambda: (1920, 1080))
     background_color: str = field(default="#FFFFFF")
 
-    def get_background_color(self) -> Tuple[int, int, int]:
+    def get_background_color(self) -> tuple[int, int, int]:
         color_hex = self.background_color.removeprefix("#")
 
         red = int(color_hex[0:2], 16)
@@ -18,8 +17,9 @@ class CollageStyle:
 
         return (red, green, blue)
 
-    def get_normalized_background_color(self) -> Tuple[float, float, float]:
-        def normalize(uint: int) -> float: return uint/255
+    def get_normalized_background_color(self) -> tuple[float, float, float]:
+        def normalize(uint: int) -> float:
+            return uint / 255
 
         red, green, blue = map(normalize, self.get_background_color())
         return (red, green, blue)

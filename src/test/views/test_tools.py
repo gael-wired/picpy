@@ -1,20 +1,19 @@
 from pathlib import Path
 
 import pytest
+from PIL import Image, ImageTk
+
 from picpy.models.image_metadata import ImageMetadata
-from picpy.views.tools.status_bar import StatusBar
-from picpy.views.tools.toolbox import ToolBox
-from picpy.views.tools.tool_button import ToolButton
-from PIL import ImageTk, Image
 from picpy.utils.config import config
+from picpy.views.tools.status_bar import StatusBar
+from picpy.views.tools.tool_button import ToolButton
+from picpy.views.tools.toolbox import ToolBox
 
 
 class TestStatusBar:
-
     @pytest.fixture
     def status_bar(self, window):
-        metadata = ImageMetadata(
-            name="image.png", size=(100, 100), path=Path.cwd())
+        metadata = ImageMetadata(name="image.png", size=(100, 100), path=Path.cwd())
         status_bar = StatusBar(window, metadata)
         status_bar.pack()
         window.update()
@@ -27,12 +26,11 @@ class TestStatusBar:
 
 
 class TestToolButton:
-
     @pytest.fixture
     def tool_button(self, window):
         icon = Image.open(config["test"]["test_image"]).resize((30, 30))
         icon_tk = ImageTk.PhotoImage(icon)
-        tool_button = ToolButton(window, icon_tk,  "cog", "HELLO WORLD")
+        tool_button = ToolButton(window, icon_tk, "cog", "HELLO WORLD")
         tool_button.pack()
         window.update()
         yield tool_button
@@ -44,7 +42,6 @@ class TestToolButton:
 
 
 class TestToolBox:
-
     @pytest.fixture
     def toolbox(self, window):
         toolbox = ToolBox(window, width=50, height=50)

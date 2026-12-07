@@ -1,9 +1,9 @@
 import pytest
+
 from picpy.views.sidebar.sidebar import Sidebar
 
 
 class TestSidebar:
-
     @pytest.fixture
     def sidebar(self, window):
         sidebar = Sidebar(window)

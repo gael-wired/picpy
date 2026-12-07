@@ -1,20 +1,24 @@
-import pytest
 import numpy as np
-from pathlib import Path
-from picpy.operations.pixel_operations import power, brightness, contrast, inverse, logarithmic, exponential
+
+from picpy.operations.pixel_operations import (
+    brightness,
+    contrast,
+    exponential,
+    inverse,
+    logarithmic,
+    power,
+)
 
 
 class TestPrecision:
-
     def test_brightness(self, lena_model):
         for beta_int in range(-256, 256, 8):
-            beta = beta_int/255
+            beta = beta_int / 255
             lena_model.apply_operation(brightness, beta)
             lena_model.apply_operation(brightness, -beta)
-            errors = np.abs(lena_model.current_array -
-                            lena_model._original_image)
+            errors = np.abs(lena_model.current_array - lena_model._original_image)
 
-            assert (errors < 1/255).all()
+            assert (errors < 1 / 255).all()
 
     def test_contrast(self, lena_model):
         """
@@ -27,25 +31,23 @@ class TestPrecision:
                 continue
 
             for beta_int in range(0, 256, 16):
-                beta = beta_int/255
-                gamma = gamma_int/10
+                beta = beta_int / 255
+                gamma = gamma_int / 10
                 lena_model.apply_operation(contrast, gamma, beta)
-                lena_model.apply_operation(contrast, 1/gamma, -beta/gamma)
-                errors = np.abs(lena_model.current_array -
-                                lena_model._original_image)
+                lena_model.apply_operation(contrast, 1 / gamma, -beta / gamma)
+                errors = np.abs(lena_model.current_array - lena_model._original_image)
                 print(f"test_contrast {gamma=}{beta=}:\n{errors}")
 
                 assert (errors < 1).all()
 
     def test_inverse(self, lena_model):
 
-        for _ in range(0, 10):
+        for _ in range(10):
             lena_model.apply_operation(inverse)
             lena_model.apply_operation(inverse)
-            errors = np.abs(lena_model.current_array -
-                            lena_model._original_image)
+            errors = np.abs(lena_model.current_array - lena_model._original_image)
 
-            assert (errors < 1/255).all()
+            assert (errors < 1 / 255).all()
 
     def test_logarithmic_and_exponential(self, lena_model):
         """
@@ -59,27 +61,25 @@ class TestPrecision:
             c = c_int / 10
             lena_model.apply_operation(logarithmic, c)
             lena_model.apply_operation(exponential, c)
-            errors = np.abs(lena_model.current_array -
-                            lena_model._original_image)
+            errors = np.abs(lena_model.current_array - lena_model._original_image)
 
-            assert (errors < 1/255).all()
+            assert (errors < 1 / 255).all()
 
     def test_power(self, lena_model):
         """
-         B = c * A ^ exp
-         B/c = A ^ exp
-         A = (B/c) ^ (1/exp) 
-         A = (B ^ (1 / exp)) * (c ^ (-1 / exp)) 
+        B = c * A ^ exp
+        B/c = A ^ exp
+        A = (B/c) ^ (1/exp)
+        A = (B ^ (1 / exp)) * (c ^ (-1 / exp))
         """
-        for exp_int in range(0, 10):
+        for exp_int in range(10):
             if exp_int == 0:
                 continue
             for c_int in range(1, 10):
-                exp = exp_int/10
+                exp = exp_int / 10
                 c = c_int / 10
                 lena_model.apply_operation(power, exp, c)
-                lena_model.apply_operation(power, 1/exp, c**(-1/exp))
-                errors = np.abs(lena_model.current_array -
-                                lena_model._original_image)
+                lena_model.apply_operation(power, 1 / exp, c ** (-1 / exp))
+                errors = np.abs(lena_model.current_array - lena_model._original_image)
 
-                assert (errors < 1/255).all()
+                assert (errors < 1 / 255).all()

@@ -1,11 +1,11 @@
-import pytest
-from picpy.views.globals.window import Window
-import pytest
-import numpy as np
-from PIL import Image
-from picpy.models.ImageModel import ImageModel
 from pathlib import Path
 
+import numpy as np
+import pytest
+from PIL import Image
+
+from picpy.models.ImageModel import ImageModel
+from picpy.views.globals.window import Window
 
 image_path = Path("src/test/images")
 lena_path = image_path / "lena64.png"

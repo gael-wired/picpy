@@ -1,10 +1,10 @@
-import pytest
-import numpy as np
-from PIL import Image
-from picpy.models.ImageModel import ImageModel
 from pathlib import Path
-from PIL import UnidentifiedImageError
 
+import numpy as np
+import pytest
+from PIL import Image, UnidentifiedImageError
+
+from picpy.models.ImageModel import ImageModel
 
 image_path = Path("src/test/images")
 lena_path = image_path / "lena4.png"
@@ -30,7 +30,6 @@ def original_image():
 
 
 class TestModel:
-
     def test_is_empty(self, model):
         assert not model.has_image
         assert model._original_image is None

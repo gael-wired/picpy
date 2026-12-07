@@ -1,20 +1,22 @@
-from PIL import Image, ImageTk
-import numpy as np
-from pathlib import Path
-from typing import Optional, Deque, Callable, List, Tuple
 from collections import deque
-from picpy.utils.logger import logger
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageTk
+
 from picpy.models.image_metadata import ImageMetadata
+from picpy.utils.logger import logger
 
 
-def default_listener(): return logger.debug("Listener activado")
+def default_listener() -> None:
+    return logger.debug("Listener activado")
 
 
 class ImageModel:
-    """Clase modelo de la imagen
-    """
+    """Clase modelo de la imagen"""
 
-    def __init__(self, image: Optional[Image.Image] = None, max_history: int = 3):
+    def __init__(self, image: Image.Image | None = None, max_history: int = 3):
         """Clase modelo para guardar los
 
         Parameters
@@ -34,10 +36,10 @@ class ImageModel:
             raise ValueError("El tamaño historial no puede ser menor que uno")
 
         self._original_image: np.ndarray | None = None
-        self._history: Deque[np.ndarray] = deque(maxlen=5)
-        self._listeners: List[Callable[[], None]] = []
+        self._history: deque[np.ndarray] = deque(maxlen=5)
+        self._listeners: list[Callable[[], None]] = []
         self.image_metadata = ImageMetadata()
-        self.add_listener(default_listener)
+        self.add_listener(listener=default_listener)
 
     @property
     def has_image(self) -> bool:
@@ -55,13 +57,12 @@ class ImageModel:
         """Devuelve una copia de la matriz de la imagen actual
 
         Returns
-        ------- 
+        -------
         np.ndarray | None
             Copia de la matriz de la imagen actual; None si no hay ninguna imagen
         """
         if not self.has_image:
-            logger.debug(
-                "Se intentó obtener una imagen pero se devolvió un valor nulo")
+            logger.debug("Se intentó obtener una imagen pero se devolvió un valor nulo")
             return None
         return self._history[0].copy()
 
@@ -78,14 +79,13 @@ class ImageModel:
         self._listeners.append(listener)
 
     def notify_listeners(self) -> None:
-        """Notifica a los Listeners
-        """
+        """Notifica a los Listeners"""
         for listener in self._listeners:
             logger.debug(f"Llamando listener {listener.__name__}()")
             listener()
 
     @logger.catch
-    def load_image(self, path: Path | str):
+    def load_image(self, path: Path | str) -> None:
         """Carga una imagen al modelo y la establece como valor inicial
 
 
@@ -96,19 +96,19 @@ class ImageModel:
         """
         path = Path(path)
         path = path.absolute()
-        image = Image.open(path)
+        image = Image.open(fp=path)
 
         self.image_metadata.path = Path(path)
         self.image_metadata.name = path.name
         self.image_metadata.size = image.size
 
-        image_array = np.asarray(image.convert("RGB"))
+        image_array = np.asarray(image.convert(mode="RGB"))
         self._history.clear()
         self._push_state(image_array)
         self._original_image = self._history[0].copy()
 
-    def _push_state(self, image_array: np.ndarray):
-        self._history.appendleft(self._to_float32(image_array))
+    def _push_state(self, image_array: np.ndarray) -> None:
+        self._history.appendleft(self._to_float32(array=image_array))
         self.notify_listeners()
 
     @staticmethod
@@ -147,7 +147,7 @@ class ImageModel:
         if array.dtype == np.int8:
             return np.copy(array)
 
-        return (ImageModel._normalize(array)*255).astype(np.uint8)
+        return (ImageModel._normalize(array) * 255).astype(np.uint8)
 
     @staticmethod
     def _normalize(array: np.typing.NDArray[np.float32 | np.float16]) -> np.ndarray:
@@ -165,12 +165,14 @@ class ImageModel:
         """
         return np.clip(array, 0.0, 1.0)
 
-    def get_current_as_pil(self, size: Tuple[int, int] | None = None) -> Image.Image | None:
+    def get_current_as_pil(
+        self, size: tuple[int, int] | None = None
+    ) -> Image.Image | None:
         """Convierte la última imagen del historial en un objeto PIL
 
         Parameters
         ----------
-        size : Tuple[int, int] | None, optional
+        size : tuple[int, int] | None, optional
             El tamaño de la nueva imagen, por defecto None
 
         Returns
@@ -185,18 +187,20 @@ class ImageModel:
 
         array = self._normalize(array)
         pil_array = self._to_uint8(array)
-        image = Image.fromarray(pil_array)
+        image = Image.fromarray(obj=pil_array)
         if not size is None:
             image = image.resize(size)
 
         return image
 
-    def get_current_as_tk(self, size: Tuple[int, int] | None = None) -> ImageTk.PhotoImage | None:
+    def get_current_as_tk(
+        self, size: tuple[int, int] | None = None
+    ) -> ImageTk.PhotoImage | None:
         """Convierte la última imagen del historial en un objeto compatible con TK
 
         Parameters
         ----------
-        size : Tuple[int, int] | None, optional
+        size : tuple[int, int] | None, optional
             El tamaño de la nueva imagen, por defecto None
 
         Returns
@@ -212,7 +216,9 @@ class ImageModel:
 
         return image_tk
 
-    def apply_operation(self, operation: Callable[[np.ndarray], np.ndarray], *args, **kwargs) -> None:
+    def apply_operation(
+        self, operation: Callable[[np.ndarray], np.ndarray], *args, **kwargs
+    ) -> None:
         """Aplica una operación a la imagen y actualiza su estado
 
         Parameters
@@ -230,4 +236,4 @@ class ImageModel:
 
         result = operation(self.current_array, *args, **kwargs)
 
-        self._push_state(result)
+        self._push_state(image_array=result)

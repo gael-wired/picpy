@@ -1,21 +1,28 @@
+from collections.abc import Callable
 from tkinter import Misc
-from typing import Callable, List
 
 import ttkbootstrap as ttk
 from ttkbootstrap import constants as c
+
 from picpy.models.ImageModel import ImageModel
-from picpy.views.globals.tk_image import TkImage
 from picpy.utils.logger import logger
+from picpy.views.globals.tk_image import TkImage
 
 
 class LoadedImages(ttk.Frame):
-    def __init__(self, master: Misc, padding: int = 2, loaded_images: List[ImageModel] | None = None, **kwargs):
+    def __init__(
+        self,
+        master: Misc,
+        padding: int = 2,
+        loaded_images: list[ImageModel] | None = None,
+        **kwargs,
+    ):
         super().__init__(master, padding=padding, **kwargs)
-        self.loaded_images: List[ImageModel] = loaded_images or []
-        self._tk_images: List[TkImage] = []
-        self._listeners: List[Callable[[int], None]] = []
+        self.loaded_images: list[ImageModel] = loaded_images or []
+        self._tk_images: list[TkImage] = []
+        self._listeners: list[Callable[[int], None]] = []
         self.load_button: ttk.Button
-        self.scrolled: ttk.ScrolledFrame
+        self.scrollable: ttk.ScrolledFrame
         self._build_ui()
         self.refresh()
 
@@ -30,25 +37,29 @@ class LoadedImages(ttk.Frame):
     def set_on_load_image(self, callback: Callable[[], None]) -> None:
         self.load_button.configure(command=callback)
 
-    def set_images(self, images: List[ImageModel]) -> None:
+    def set_images(self, images: list[ImageModel]) -> None:
         self.loaded_images = images
         self.refresh()
 
     def refresh(self) -> None:
-        for child in self.scrolled.winfo_children():
+        for child in self.scrollable.winfo_children():
             child.destroy()
         self._tk_images.clear()
 
         if not self.loaded_images:
             logger.debug("No hay imágenes cargadas en LoadedImages")
-            ttk.Label(self.scrolled, text="No hay imágenes disponibles").pack()
+            ttk.Label(self.scrollable, text="No hay imágenes disponibles").pack()
             return
 
         for index, image in enumerate(self.loaded_images):
+
+            def on_click(_event: Callable, image_index: int = index) -> None:
+                self._notify_listeners(image_index)
+
             tk_image = TkImage(
-                self.scrolled,
+                self.scrollable,
                 image,
-                on_click=lambda _event, i=index: self._notify_listeners(i),
+                on_click=on_click,
             )
             tk_image.pack(fill=c.X, pady=2)
             self._tk_images.append(tk_image)
@@ -59,15 +70,12 @@ class LoadedImages(ttk.Frame):
         self.rowconfigure(0, weight=0)
         self.rowconfigure(1, weight=1)
 
-        self.load_button = ttk.Button(
-            self, text="Cargar imagen", bootstyle=c.PRIMARY
-        )
-        self.load_button.grid(
-            row=0, column=0, sticky=c.EW, padx=2, pady=(0, 4))
+        self.load_button = ttk.Button(self, text="Cargar imagen", bootstyle=c.PRIMARY)
+        self.load_button.grid(row=0, column=0, sticky=c.EW, padx=2, pady=(0, 4))
 
-        self.scrolled = ttk.ScrolledFrame(self, auto_hide=False)
-        self.scrolled.grid(row=1, column=0, sticky=c.NSEW)
-        self.scrolled.bind("<Configure>", self._resize_images, add="+")
+        self.scrollable = ttk.ScrolledFrame(self, auto_hide=False)
+        self.scrollable.grid(row=1, column=0, sticky=c.NSEW)
+        self.scrollable.bind("<Configure>", self._resize_images, add="+")
 
     def _resize_images(self, event) -> None:
         for tk_image in self._tk_images:
@@ -85,9 +93,7 @@ if __name__ == "__main__":
         return model
 
     window = Window()
-    loaded_images = LoadedImages(
-        window, loaded_images=[load_model() for _ in range(5)]
-    )
+    loaded_images = LoadedImages(window, loaded_images=[load_model() for _ in range(5)])
     loaded_images.set_on_load_image(lambda: print("cargar imagen"))
     loaded_images.pack(fill=c.BOTH, expand=True)
     window.mainloop()

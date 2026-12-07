@@ -1,9 +1,9 @@
 import pytest
+
 from picpy.views.navbar.navbar import Navbar
 
 
 class TestNavbar:
-
     @pytest.fixture
     def navbar(self, window):
         navbar = Navbar(window)

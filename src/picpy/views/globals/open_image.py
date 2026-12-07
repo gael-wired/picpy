@@ -1,5 +1,7 @@
 from tkinter import filedialog, messagebox
+
 from PIL import UnidentifiedImageError
+
 from picpy.models.ImageModel import ImageModel
 from picpy.utils.logger import logger
 
@@ -18,9 +20,12 @@ def load_images_from_dialog() -> list[ImageModel]:
             model.load_image(path)
         except FileNotFoundError:
             messagebox.showerror(
-                "Error", f"No se encontró el archivo:\n{path}")
+                title="Error", message=f"No se encontró el archivo:\n{path}"
+            )
         except UnidentifiedImageError:
-            messagebox.showerror("Error", f"No es una imagen válida:\n{path}")
+            messagebox.showerror(
+                title="Error", message=f"No es una imagen válida:\n{path}"
+            )
         else:
             models.append(model)
             logger.debug(f"Imagen cargada: {path}")

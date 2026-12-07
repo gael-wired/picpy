@@ -1,23 +1,38 @@
-import ttkbootstrap as ttk
-from ttkbootstrap import constants as c
-from typing import Tuple, List, Callable
+from collections.abc import Callable
 from tkinter import Misc
+
+import ttkbootstrap as ttk
+from PIL import Image, ImageTk
 from tkinter_icons import MaterialIcon
+from ttkbootstrap import constants as c
+
 from picpy.utils.config import config
 from picpy.utils.logger import logger
-from PIL import ImageTk, Image
 
 
 class ToolButton(ttk.Button):
-    def __init__(self, master: Misc, icon: ImageTk.PhotoImage | MaterialIcon, action: str, description: str | None = None,  padding: int | Tuple[int, int] = 5,  * args, **kwargs):
-        super().__init__(master, padding=padding, compound=c.CENTER,
-                         command=self._notify_listeners,  *args, **kwargs)
+    def __init__(
+        self,
+        master: Misc,
+        icon: ImageTk.PhotoImage | MaterialIcon,
+        action: str,
+        description: str | None = None,
+        padding: int | tuple[int, int] = 5,
+        **kwargs,
+    ):
+        super().__init__(
+            master,
+            padding=padding,
+            compound=c.CENTER,
+            command=self._notify_listeners,
+            **kwargs,
+        )
 
         self.icon = icon
         self.description = description
         self.action = action
 
-        self._listeners: List[Callable[[str], None]] = []
+        self._listeners: list[Callable[[str], None]] = []
         self.add_listener(self._log_click)
 
         self._build_ui()
@@ -37,8 +52,7 @@ class ToolButton(ttk.Button):
             listener(self.action)
 
     def _log_click(self, action) -> None:
-        logger.debug(
-            f"Click sobre {self.description}. Acción: {action}")
+        logger.debug(f"Click sobre {self.description}. Acción: {action}")
 
 
 if __name__ == "__main__":

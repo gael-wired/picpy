@@ -1,17 +1,25 @@
-from typing import Tuple
 from tkinter import Misc
+
 from tkinter_icons import MaterialIcon
+
 from picpy.utils.config import is_dark
 from picpy.views.tools.tool_button import ToolButton
 
 
 class ToolIconButton(ToolButton):
-
-    def __init__(self, master: Misc, icon_name: str, action: str, description: str | None = None, padding: int | Tuple[int, int] = 5, *args, **kwargs):
+    def __init__(
+        self,
+        master: Misc,
+        icon_name: str,
+        action: str,
+        description: str | None = None,
+        padding: int | tuple[int, int] = 5,
+        **kwargs,
+    ):
 
         self.icon_name = icon_name
         icon = self.icon
-        super().__init__(master, icon, action, description, padding, *args, **kwargs)
+        super().__init__(master, icon, action, description, padding, **kwargs)
 
     @property
     def icon_name(self) -> str:
@@ -20,8 +28,7 @@ class ToolIconButton(ToolButton):
     @icon_name.setter
     def icon_name(self, value: str):
         self._icon_name = value
-        self.icon = MaterialIcon(
-            self.icon_name, size=35, color=self._icon_color)
+        self.icon = MaterialIcon(self.icon_name, size=35, color=self._icon_color)
 
     @property
     def _icon_color(self):
