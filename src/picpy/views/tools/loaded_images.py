@@ -60,6 +60,7 @@ class LoadedImages(ttk.Frame):
                 self.scrollable,
                 image,
                 on_click=on_click,
+                fit_to_container=False,
             )
             tk_image.pack(fill=c.X, pady=2)
             self._tk_images.append(tk_image)
@@ -75,12 +76,6 @@ class LoadedImages(ttk.Frame):
 
         self.scrollable = ttk.ScrolledFrame(self, auto_hide=False)
         self.scrollable.grid(row=1, column=0, sticky=c.NSEW)
-        self.scrollable.bind("<Configure>", self._resize_images, add="+")
-
-    def _resize_images(self, event) -> None:
-        for tk_image in self._tk_images:
-            tk_image.image_size = (event.width, None)
-            tk_image._display_image()
 
 
 if __name__ == "__main__":

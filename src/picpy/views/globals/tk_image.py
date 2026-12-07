@@ -17,15 +17,16 @@ class TkImage(ttk.Canvas):
         master: Misc,
         model: ImageModel | None = None,
         on_click: Callable[[Any], None] | None = None,
-        *args: Any,
+        fit_to_container: bool = True,
         **kwargs: Any,
     ) -> None:
-        super().__init__(master, *args, **kwargs)
+        super().__init__(master, **kwargs)
 
-        self.image_size: tuple[int | None, None] = (None, None)
+        self.fit_to_container = fit_to_container
+        self.image_size: tuple[int | None, int | None] = (None, None)
         self.model = model or ImageModel()
         self.model.add_listener(listener=self._update_image)
-        self.on_click = on_click
+        self._on_click = on_click
 
         self.photo: ImageTk.PhotoImage | None = self.model.get_current_as_tk()
 
@@ -34,7 +35,23 @@ class TkImage(ttk.Canvas):
     @logger.catch
     def _build_ui(self) -> None:
         self._update_image()
-        self.bind("<Button-1>", self.on_click)
+        self.bind("<Button-1>", self._on_click)
+        self.bind("<Configure>", self._on_resize, add="+")
+
+    def _on_resize(self, event: Any) -> None:
+        target_size = (
+            (event.width, event.height)
+            if self.fit_to_container
+            else (event.width, None)
+        )
+        if (
+            event.width <= 0
+            or (self.fit_to_container and event.height <= 0)
+            or target_size == self.image_size
+        ):
+            return
+        self.image_size = target_size
+        self._display_image()
 
     def _display_image(self) -> None:
         image = self.model.get_current_as_pil()
@@ -48,9 +65,13 @@ class TkImage(ttk.Canvas):
             )
 
         self.photo = ImageTk.PhotoImage(image)
-        self.configure(height=image.height)
+        if not self.fit_to_container:
+            self.configure(height=image.height)
         self.delete("all")
-        self.create_image(0, 0, image=self.photo, anchor=c.NW)
+        target_width, target_height = self.image_size
+        x = max((target_width - image.width) // 2, 0) if target_width else 0
+        y = max((target_height - image.height) // 2, 0) if target_height else 0
+        self.create_image(x, y, image=self.photo, anchor=c.NW)
 
     def _scale_for(self, image_size: tuple[int, int]) -> float:
         ratios = [
