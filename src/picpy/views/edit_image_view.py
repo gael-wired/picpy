@@ -5,23 +5,33 @@ import ttkbootstrap as ttk
 from ttkbootstrap import constants as c
 
 from picpy.views.globals.tk_image import TkImage
+from picpy.views.image_tools import TOOLS
 from picpy.views.tools.loaded_images import LoadedImages
 from picpy.views.tools.status_bar import StatusBar
-from picpy.views.tools.toolbox import ToolBox
+from picpy.views.tools.toolbox import Tool, ToolBox
 
 
 class EditImageView(ttk.Frame):
-    def __init__(self, master: Misc) -> None:
+    def __init__(
+        self, master: Misc, on_click_edit: Callable[[str], None] | None = None
+    ) -> None:
         self.toolbox: ToolBox
         self.loaded_images: LoadedImages
         self.display: TkImage
         self.status_bar: StatusBar
+        self.tools: list[Tool] = TOOLS
+        self._on_click_edit = on_click_edit
         super().__init__(master=master)
         self._build_ui()
 
     def _build_ui(self) -> None:
         self._config_grid()
-        self.toolbox = ToolBox(master=self, tools=[])
+
+        self.toolbox = ToolBox(master=self, tools=self.tools)
+
+        if self._on_click_edit:
+            self.toolbox.add_listener(self._on_click_edit)
+
         self.display = TkImage(master=self)
         self.loaded_images = LoadedImages(master=self)
         self.status_bar = StatusBar(master=self)
