@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from PIL import Image, UnidentifiedImageError
 
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 
 image_path = Path("src/test/images")
 lena_path = image_path / "lena4.png"
@@ -65,6 +65,21 @@ class TestModel:
 
     def test_normalize_lena(self, lena_model):
         assert not (lena_model.current_array > 1.0).any()
+
+    def test_undo_restores_previous_image(self, lena_model):
+        original_image = lena_model.current_array
+        lena_model.apply_operation(lambda array: array + 0.1)
+
+        lena_model.undo()
+
+        np.testing.assert_array_equal(lena_model.current_array, original_image)
+
+    def test_undo_without_changes_keeps_image(self, lena_model):
+        original_image = lena_model.current_array
+
+        lena_model.undo()
+
+        np.testing.assert_array_equal(lena_model.current_array, original_image)
 
     def test_fidelity(self, lena_model, original_image):
         model_image = ImageModel._to_uint8(lena_model.current_array)

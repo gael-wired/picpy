@@ -16,7 +16,7 @@ def default_listener() -> None:
 class ImageModel:
     """Clase modelo de la imagen"""
 
-    def __init__(self, image: Image.Image | None = None, max_history: int = 3):
+    def __init__(self, image: Image.Image | None = None, max_history: int = 10):
         """Clase modelo para guardar los
 
         Parameters
@@ -237,3 +237,9 @@ class ImageModel:
         result = operation(self.current_array, *args, **kwargs)
 
         self._push_state(image_array=result)
+
+    def undo(self) -> None:
+        if len(self._history) <= 1:
+            return
+        self._history.popleft()
+        self.notify_listeners()

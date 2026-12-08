@@ -6,7 +6,7 @@ import ttkbootstrap as ttk
 import ttkbootstrap.constants as c
 from PIL import ImageTk
 
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 from picpy.utils.config import config
 from picpy.utils.logger import logger
 

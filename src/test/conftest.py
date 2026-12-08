@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 from picpy.views.globals.window import Window
 
 image_path = Path("src/test/images")

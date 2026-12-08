@@ -4,7 +4,7 @@ from tkinter import Misc
 import ttkbootstrap as ttk
 from ttkbootstrap import constants as c
 
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
 from picpy.views.globals.tk_image import TkImage
 

@@ -2,7 +2,7 @@ from tkinter import filedialog, messagebox
 
 from PIL import UnidentifiedImageError
 
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 from picpy.utils.config import HOME_DIR
 from picpy.utils.logger import logger
 

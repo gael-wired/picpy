@@ -5,7 +5,7 @@ from PIL import Image, ImageOps, ImageTk
 
 from picpy.models.collage_layouts import ONE, Cell, Node, count_cells
 from picpy.models.collage_style import CollageStyle
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
 
 

@@ -1,4 +1,4 @@
-from picpy.models.ImageModel import ImageModel
+from picpy.models.image_model import ImageModel
 from picpy.views.edit_image_view import EditImageView
 from picpy.views.globals.open_image import load_images_from_dialog
 
