@@ -13,11 +13,10 @@ class LabeledFrame(ttk.LabelFrame):
         master: Misc,
         text="",
         padding: int | tuple[int, int] = 5,
-        *args: Any,
         **kwargs: Any,
     ) -> None:
 
-        super().__init__(master, padding=padding, text=text, *args, **kwargs)
+        super().__init__(master, padding=padding, text=text, **kwargs)
         self._build_ui()
 
     @logger.catch
