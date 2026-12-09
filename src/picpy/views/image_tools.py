@@ -6,6 +6,7 @@ from picpy.operations.image_operations import (
     rotate_90,
 )
 from picpy.operations.pixel_operations import (
+    add_noise,
     brightness,
     contrast,
     convert_gray_scale,
@@ -105,6 +106,16 @@ _TOOLS: list[Tool] = [
         description="Convierte la imagen en color falso RGB",
         operation=false_color_rgb,
         icon_name="palette",
+    ),
+    Tool(
+        action="add_noise",
+        description="Añade ruido a la imagen",
+        operation=add_noise,
+        icon_name="grain",
+        args=(
+            ("Media del ruido (valor por defecto: 0%)", float),
+            ("Desviación estándar (valor por defecto: 0%)", float),
+        ),
     ),
 ]
 

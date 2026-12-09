@@ -49,3 +49,19 @@ def convert_gray_scale(array: NDArray[np.float32]) -> NDArray[np.float32]:
     weights = np.array([0.299, 0.587, 0.114], dtype=np.float32)
     result = np.sum(array * weights, axis=-1, keepdims=True)
     return np.repeat(result, array.shape[-1], axis=-1)
+
+
+def add_noise(
+    array: NDArray[np.float32],
+    mean: float = 0.0,
+    std: float = 0.0,
+) -> NDArray[np.float32]:
+    if std < 0:
+        raise ValueError("La desviación estándar no puede ser negativa")
+
+    noise = np.random.normal(
+        loc=np.float32(mean),
+        scale=np.float32(std),
+        size=array.shape,
+    ).astype(np.float32)
+    return np.clip(array + noise, 0.0, 1.0).astype(np.float32)

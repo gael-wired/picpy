@@ -43,13 +43,14 @@ class SingleImageController:
         self.view.set_on_load_image(callback=self.open_images)
         self.view.loaded_images.add_listener(listener=self.on_image_selected)
         self.view.toolbox.add_listener(listener=self.on_tool_selected)
+        self.view.filter_toolbox.add_listener(listener=self.on_tool_selected)
 
     def on_tool_selected(self, action: str) -> None:
         model = self.current_model
         if model is None:
             return
 
-        tool = self.view.tools.get(action, None)
+        tool = self.view.tools.get(action, None) or self.view.filters.get(action, None)
         if tool is None:
             logger.error(f"No existe una operación configurada para '{action}'")
             return
