@@ -23,7 +23,12 @@ _TOOLS: list[Tool] = [
         description="Aumenta el brillo",
         operation=brightness,
         icon_name="brightness-7",
-        args=(float,),
+        args=(
+            (
+                "Brillo (valor por defecto: 0%)",
+                float,
+            ),
+        ),
     ),
     Tool(
         action="inverse",
@@ -36,28 +41,34 @@ _TOOLS: list[Tool] = [
         description="Contraste",
         operation=contrast,
         icon_name="contrast-box",
-        args=(float,),
+        args=(
+            ("Factor gamma (valor por defecto: 0%)", float),
+            ("Desplazamiento beta (valor por defecto: 0%)", float),
+        ),
     ),
     Tool(
         action="logarithmic",
         description="Edición logarítmica",
         operation=logarithmic,
         icon_name="math-log",
-        args=(float,),
+        args=(("Constante c (valor por defecto: 0%)", float),),
     ),
     Tool(
         action="power",
         description="Edición de potencia",
         operation=power,
         icon_name="format-superscript",
-        args=(float,),
+        args=(
+            ("Exponente (valor por defecto: 0%)", float),
+            ("Constante c (valor por defecto: 0%)", float),
+        ),
     ),
     Tool(
         action="exponential",
         description="Edición exponencial",
         operation=exponential,
         icon_name="exponent",
-        args=(float,),
+        args=(("Constante c (valor por defecto: 0%)", float),),
     ),
     Tool(
         action="rotate_90",

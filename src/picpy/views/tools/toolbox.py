@@ -19,7 +19,7 @@ class Tool:
     description: str
     icon_name: str | None = None
     icon_path: str | Path | None = None
-    args: tuple[InputType, ...] | None = None
+    args: tuple[tuple[str, InputType], ...] | None = None
     operation: Callable[..., Any] | None = None
 
 

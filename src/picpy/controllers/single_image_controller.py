@@ -66,9 +66,9 @@ class SingleImageController:
         for index, value_type in enumerate(tool.args or ()):
             value = ask_input(
                 parent=self.view,
-                value_type=value_type,
+                value_type=value_type[1],
                 title=tool.description,
-                prompt=f"Parámetro {index + 1} ({getattr(value_type, '__name__', str(value_type))})",
+                prompt=value_type[0],
             )
             if value is None:
                 return
