@@ -1,6 +1,7 @@
-from tkinter import filedialog, messagebox
+from tkinter import Misc
 
 from PIL import UnidentifiedImageError
+from ttkbootstrap import Messagebox, Querybox
 
 from picpy.models.image_model import ImageModel
 from picpy.utils.config import HOME_DIR
@@ -10,21 +11,25 @@ IMAGE_FILETYPES = [("Imágenes", "*.png *.jpg *.jpeg *.bmp")]
 
 
 @logger.catch
-def load_images_from_dialog() -> list[ImageModel]:
+def load_images_from_dialog(parent: Misc) -> list[ImageModel]:
     """Abre el diálogo de archivos y devuelve un ImageModel por cada imagen válida."""
-    paths = filedialog.askopenfilenames(filetypes=IMAGE_FILETYPES, initialdir=HOME_DIR)
+    paths = Querybox.get_open_filenames(
+        filetypes=IMAGE_FILETYPES, initialdir=HOME_DIR, native=False
+    )
     models: list[ImageModel] = []
+    if not paths:
+        return models
 
     for path in paths:
         model = ImageModel()
         try:
             model.load_image(path)
         except FileNotFoundError:
-            messagebox.showerror(
+            Messagebox.show_error(
                 title="Error", message=f"No se encontró el archivo:\n{path}"
             )
         except UnidentifiedImageError:
-            messagebox.showerror(
+            Messagebox.show_error(
                 title="Error", message=f"No es una imagen válida:\n{path}"
             )
         else:

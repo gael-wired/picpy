@@ -2,9 +2,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from tkinter import Misc
+from typing import Any
 
 from picpy.utils.config import config
 from picpy.utils.logger import logger
+from picpy.views.globals.input_dialog import InputType
 from picpy.views.globals.labeled_frame import LabeledFrame
 from picpy.views.tools.tool_button import ToolButton
 from picpy.views.tools.tool_icon_button import ToolIconButton
@@ -17,7 +19,8 @@ class Tool:
     description: str
     icon_name: str | None = None
     icon_path: str | Path | None = None
-    args: tuple[type, ...] | None = None
+    args: tuple[InputType, ...] | None = None
+    operation: Callable[..., Any] | None = None
 
 
 class ToolBox(LabeledFrame):

@@ -13,7 +13,7 @@ def brightness(array: NDArray[np.float32], beta: float) -> NDArray[np.float32]:
 
 
 def contrast(
-    array: NDArray[np.float32], gamma: float, beta: float
+    array: NDArray[np.float32], gamma: float, beta: float = 0
 ) -> NDArray[np.float32]:
     result = array * gamma + beta
     return result
@@ -28,7 +28,7 @@ def logarithmic(
 
 
 def power(
-    array: NDArray[np.float32], exp: float, c: float | np.float32
+    array: NDArray[np.float32], exp: float, c: float | np.float32 = 0
 ) -> NDArray[np.float32]:
     c = np.float32(c)
     result = c * np.power(array, exp)

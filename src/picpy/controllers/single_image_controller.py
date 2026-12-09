@@ -1,12 +1,16 @@
 from picpy.models.image_model import ImageModel
+from picpy.utils.logger import logger
 from picpy.views.edit_image_view import EditImageView
+from picpy.views.globals.input_dialog import ask_input
 from picpy.views.globals.open_image import load_images_from_dialog
 
 
 class SingleImageController:
-    def __init__(self, edit_image_view: EditImageView) -> None:
+    def __init__(
+        self, edit_image_view: EditImageView, models: list[ImageModel]
+    ) -> None:
         self.view = edit_image_view
-        self.models: list[ImageModel] = []
+        self.models = models
         self.selected_index: int | None = None
         self._bind_events()
         self._refresh_view()
@@ -18,7 +22,7 @@ class SingleImageController:
         return self.models[self.selected_index]
 
     def open_images(self) -> None:
-        new_models = load_images_from_dialog()
+        new_models = load_images_from_dialog(self.view)
         if not new_models:
             return
         self.models.extend(new_models)
@@ -38,6 +42,39 @@ class SingleImageController:
     def _bind_events(self) -> None:
         self.view.set_on_load_image(callback=self.open_images)
         self.view.loaded_images.add_listener(listener=self.on_image_selected)
+        self.view.toolbox.add_listener(listener=self.on_tool_selected)
+
+    def on_tool_selected(self, action: str) -> None:
+        model = self.current_model
+        if model is None:
+            return
+
+        tool = self.view.tools.get(action, None)
+        if tool is None:
+            logger.error(f"No existe una operación configurada para '{action}'")
+            return
+
+        if action == "undo":
+            model.undo()
+            return
+
+        if tool.operation is None:
+            logger.error(f"No existe una operación configurada para '{action}'")
+            return
+
+        arguments = []
+        for index, value_type in enumerate(tool.args or ()):
+            value = ask_input(
+                parent=self.view,
+                value_type=value_type,
+                title=tool.description,
+                prompt=f"Parámetro {index + 1} ({getattr(value_type, '__name__', str(value_type))})",
+            )
+            if value is None:
+                return
+            arguments.append(value)
+
+        model.apply_operation(tool.operation, *arguments)
 
     def _refresh_display(self) -> None:
         model = self.current_model

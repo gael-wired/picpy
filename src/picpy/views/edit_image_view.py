@@ -19,7 +19,7 @@ class EditImageView(ttk.Frame):
         self.loaded_images: LoadedImages
         self.display: TkImage
         self.status_bar: StatusBar
-        self.tools: list[Tool] = TOOLS
+        self.tools: dict[str, Tool] = TOOLS
         self._on_click_edit = on_click_edit
         super().__init__(master=master)
         self._build_ui()
@@ -27,7 +27,7 @@ class EditImageView(ttk.Frame):
     def _build_ui(self) -> None:
         self._config_grid()
 
-        self.toolbox = ToolBox(master=self, tools=self.tools)
+        self.toolbox = ToolBox(master=self, tools=list(self.tools.values()))
 
         if self._on_click_edit:
             self.toolbox.add_listener(self._on_click_edit)
