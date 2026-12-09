@@ -34,15 +34,13 @@ def ask_input(
             prompt=prompt,
             title=f"{prompt} (Porcentaje)",
             initialvalue=0.0,
-            minvalue=-10,
-            maxvalue=10,
+            minvalue=-100,
+            maxvalue=100,
             parent=parent,
         )
-        if value:
-            return value / 100
-        else:
+        if value is None:
             return None
-
+        return value / 100
     if value_type == "color":
         return Querybox.get_color(
             title=title,

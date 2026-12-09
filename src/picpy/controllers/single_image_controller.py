@@ -62,7 +62,7 @@ class SingleImageController:
             logger.error(f"No existe una operación configurada para '{action}'")
             return
 
-        arguments = []
+        arguments: list[str | float | int] = []
         for index, value_type in enumerate(tool.args or ()):
             value = ask_input(
                 parent=self.view,
@@ -70,6 +70,7 @@ class SingleImageController:
                 title=tool.description,
                 prompt=value_type[0],
             )
+            logger.debug(f"Se obtuvo un valor {value}")
             if value is None:
                 return
             arguments.append(value)
