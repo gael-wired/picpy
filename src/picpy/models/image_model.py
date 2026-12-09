@@ -16,7 +16,7 @@ def default_listener() -> None:
 class ImageModel:
     """Clase modelo de la imagen"""
 
-    def __init__(self, image: Image.Image | None = None, max_history: int = 10):
+    def __init__(self, image: Image.Image | None = None, max_history: int = 15):
         """Clase modelo para guardar los
 
         Parameters
@@ -24,7 +24,7 @@ class ImageModel:
         image : Optional[Image.Image], optional
             Imagen inicial, por defecto None
         max_history : int, optional
-            Cantidad máxima de imágenes del historial, por defecto 3
+            Cantidad máxima de imágenes del historial, por defecto 15
 
         Raises
         ------
@@ -36,7 +36,7 @@ class ImageModel:
             raise ValueError("El tamaño historial no puede ser menor que uno")
 
         self._original_image: np.ndarray | None = None
-        self._history: deque[np.ndarray] = deque(maxlen=5)
+        self._history: deque[np.ndarray] = deque(maxlen=max_history)
         self._listeners: list[Callable[[], None]] = []
         self.image_metadata = ImageMetadata()
         self.add_listener(listener=default_listener)
@@ -240,6 +240,7 @@ class ImageModel:
 
     def undo(self) -> None:
         if len(self._history) <= 1:
+            logger.warning("No hay imágenes en el historial")
             return
         self._history.popleft()
         self.notify_listeners()
