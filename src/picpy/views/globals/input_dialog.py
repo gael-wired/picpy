@@ -7,7 +7,7 @@ InputType = type[str] | type[int] | type[float] | Literal["color"]
 InputValue = str | int | float
 
 
-def _ask_input(
+def ask_input(
     parent: Misc,
     value_type: InputType,
     title: str,
