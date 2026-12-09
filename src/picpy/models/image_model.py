@@ -78,6 +78,11 @@ class ImageModel:
             return
         self._listeners.append(listener)
 
+    def remove_listener(self, listener: Callable[[], None]) -> None:
+        """Elimina un listener registrado."""
+        if listener in self._listeners:
+            self._listeners.remove(listener)
+
     def notify_listeners(self) -> None:
         """Notifica a los Listeners"""
         for listener in self._listeners:

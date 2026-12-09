@@ -85,9 +85,18 @@ class TkImage(ttk.Canvas):
         self._display_image()
 
     def set_model(self, model: ImageModel) -> None:
+        if model is self.model:
+            self._update_image()
+            return
+
+        self.model.remove_listener(self._update_image)
         self.model = model
         self.model.add_listener(listener=self._update_image)
         self._update_image()
+
+    def destroy(self) -> None:
+        self.model.remove_listener(self._update_image)
+        super().destroy()
 
 
 if __name__ == "__main__":
