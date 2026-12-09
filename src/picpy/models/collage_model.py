@@ -54,7 +54,7 @@ class CollageModel:
         self._canvas = Image.new(
             mode="RGB",
             size=self.style.collage_size,
-            color=self.style.get_background_color(),
+            color=self.style.background_color.get_rgb(),
         )
 
     @logger.catch
