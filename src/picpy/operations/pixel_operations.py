@@ -41,3 +41,11 @@ def exponential(
     c = np.float32(c)
     result = np.expm1(array / c)
     return result
+
+
+def convert_gray_scale(array: NDArray[np.float32]) -> NDArray[np.float32]:
+    if array.ndim == 2:
+        return np.copy(array)
+    weights = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    result = np.sum(array * weights, axis=-1, keepdims=True)
+    return np.repeat(result, array.shape[-1], axis=-1)
