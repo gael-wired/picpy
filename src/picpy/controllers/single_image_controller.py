@@ -1,10 +1,11 @@
+from collections.abc import Callable
+
 from picpy.controllers.loaded_images_manager import LoadedImagesManager
 from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
 from picpy.views.edit_image_view import EditImageView
 from picpy.views.globals.input_dialog import ask_input
 from picpy.views.globals.open_image import load_images_from_dialog
-from picpy.views.globals.save_image import save_image_from_dialog
 
 
 class SingleImageController:
@@ -13,19 +14,18 @@ class SingleImageController:
         edit_image_view: EditImageView,
         models: list[ImageModel],
         loaded_images_manager: LoadedImagesManager,
+        get_current_model: Callable[[], ImageModel | None],
+        set_current_model: Callable[[ImageModel], None],
     ) -> None:
+
         self.view = edit_image_view
         self.loaded_images_manager: LoadedImagesManager = loaded_images_manager
         self.models = models
-        self.selected_index: int | None = None
+
+        self.get_current_model = get_current_model
+        self.set_current_model = set_current_model
         self._bind_events()
         self._refresh_view()
-
-    @property
-    def current_model(self) -> ImageModel | None:
-        if self.selected_index is None:
-            return None
-        return self.models[self.selected_index]
 
     def open_images(self) -> None:
         new_models = load_images_from_dialog(self.view)
@@ -38,7 +38,7 @@ class SingleImageController:
     def on_image_selected(self, index: int) -> None:
         if not 0 <= index < len(self.models):
             return
-        self.selected_index = index
+        self.set_current_model(self.models[index])
         self._refresh_display()
 
     def _refresh_view(self) -> None:
@@ -57,7 +57,7 @@ class SingleImageController:
         self.view.filter_toolbox.add_listener(listener=self.on_tool_selected)
 
     def on_tool_selected(self, action: str) -> None:
-        model = self.current_model
+        model = self.get_current_model()
         if model is None:
             return
 
@@ -90,7 +90,7 @@ class SingleImageController:
         model.apply_operation(tool.operation, *arguments)
 
     def _refresh_display(self) -> None:
-        model = self.current_model
+        model = self.get_current_model()
         if model is None:
             return
 
