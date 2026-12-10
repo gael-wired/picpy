@@ -34,8 +34,8 @@ def ask_input(
             prompt=prompt,
             title=f"{prompt} (Porcentaje)",
             initialvalue=0.0,
-            minvalue=-100,
-            maxvalue=100,
+            minvalue=-1000,
+            maxvalue=1000,
             parent=parent,
         )
         if value is None:
