@@ -75,7 +75,7 @@ class CollageModel:
         images: Iterator[ImageModel] = iter(self._images)
 
         width, height = self.style.collage_size
-        border_width, border_height = self.style.border_size
+        border_width, border_height = self.style.collage_padding
 
         size = (width - border_width * 2, height - border_height * 2)
         offset = (border_width, border_height)
@@ -106,14 +106,14 @@ class CollageModel:
         children_size: tuple[int, int]
 
         if layout.axis == "h":
-            usable_size = (size[0] - borders * self.style.sizing[0], size[1])
+            usable_size = (size[0] - borders * self.style.image_padding[0], size[1])
             children_size = (usable_size[0] // child_count, usable_size[1])
-            step = (children_size[0] + self.style.sizing[0], 0)
+            step = (children_size[0] + self.style.image_padding[0], 0)
 
         else:  # ? axis == "v"
-            usable_size = (size[0], size[1] - borders * self.style.sizing[1])
+            usable_size = (size[0], size[1] - borders * self.style.image_padding[1])
             children_size = (usable_size[0], usable_size[1] // child_count)
-            step = (0, children_size[1] + self.style.sizing[1])
+            step = (0, children_size[1] + self.style.image_padding[1])
 
         for i, child_layout in enumerate(layout.children):
             child_offset = (offset[0] + i * step[0], offset[1] + i * step[1])

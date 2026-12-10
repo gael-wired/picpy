@@ -1,7 +1,9 @@
 from typing import Any
 
+from picpy.controllers.collage_edit_controller import CollageEditController
 from picpy.controllers.loaded_images_manager import LoadedImagesManager
 from picpy.controllers.single_image_controller import SingleImageController
+from picpy.models.collage_model import CollageModel
 from picpy.models.image_model import ImageModel
 from picpy.views.globals.save_image import save_image_from_dialog
 from picpy.views.main_view import MainView
@@ -20,6 +22,14 @@ class MainController:
             models=models,
             loaded_images_manager=self.loaded_images_manager,
             get_current_model=self.get_current_model,
+            set_current_model=self.set_current_model,
+        )
+        self.collage_model = CollageModel()
+        self.collage_controller = CollageEditController(
+            main_view.edit_collage_view,
+            collage_model=self.collage_model,
+            models=models,
+            loaded_images_manager=self.loaded_images_manager,
             set_current_model=self.set_current_model,
         )
         main_view.edit_image_view.set_on_save_image(self.save_current)

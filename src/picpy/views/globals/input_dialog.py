@@ -3,8 +3,11 @@ from typing import Literal
 
 from ttkbootstrap import Querybox
 
-InputType = type[str] | type[int] | type[float] | Literal["color"]
-InputValue = str | int | float
+from picpy.models.color import Color
+from picpy.utils.logger import logger
+
+InputType = type[str] | type[int] | type[float] | Literal["color", "positive_int"]
+InputValue = str | int | float | Color
 
 
 def ask_input(
@@ -18,6 +21,14 @@ def ask_input(
             prompt=f"{prompt} (Texto)",
             title=title,
             initialvalue="",
+            parent=parent,
+        )
+    if value_type in ("nonnegative_int", "positive_int"):
+        return Querybox.get_integer(
+            prompt=f"{prompt} (Entero positivo)",
+            title=title,
+            initialvalue=0,
+            minvalue=0,
             parent=parent,
         )
     if value_type is int:
@@ -42,9 +53,13 @@ def ask_input(
             return None
         return value / 100
     if value_type == "color":
-        return Querybox.get_color(
+        input_color = Querybox.get_color(
             title=title,
             prompt=prompt,
             parent=parent,
         )
+        logger.debug(f"{input_color=}")
+        if not input_color:
+            return None
+        return Color(hex_code=input_color.hex)
     raise TypeError(f"Tipo de entrada no soportado: {value_type!r}")

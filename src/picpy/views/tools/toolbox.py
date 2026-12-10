@@ -4,6 +4,7 @@ from pathlib import Path
 from tkinter import Misc
 from typing import Any
 
+from picpy.models.collage_layouts import Cell, Split
 from picpy.utils.config import config
 from picpy.utils.logger import logger
 from picpy.views.globals.input_dialog import InputType
@@ -21,6 +22,7 @@ class Tool:
     icon_path: str | Path | None = None
     args: tuple[tuple[str, InputType], ...] | None = None
     operation: Callable[..., Any] | None = None
+    layout: Cell | Split | None = None
 
 
 class ToolBox(LabeledFrame):
