@@ -2,6 +2,7 @@ from picpy.operations.filter_operations import (
     apply_box_blur,
     apply_gaussian_blur,
     apply_median_filter,
+    apply_outline_filter,
     apply_sharpen,
     sharpen_gaussian_filter,
 )
@@ -37,6 +38,12 @@ _IMAGE_FILTERS: list[Tool] = [
         description="Reduce ruido impulsivo con filtro de mediana",
         operation=apply_median_filter,
         icon_name="blur",
+    ),
+    Tool(
+        action="outline_image",
+        description="Detecta los bordes de la imagen",
+        operation=apply_outline_filter,
+        icon_name="line-scan",
     ),
 ]
 

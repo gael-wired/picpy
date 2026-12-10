@@ -29,6 +29,14 @@ sharpen_3x3: NDArray[np.float32] = np.array(
     ],
     dtype=np.float32,
 )
+outline_3x3: NDArray[np.float32] = np.array(
+    [
+        [-1, -1, -1],
+        [-1, +8, -1],
+        [-1, -1, -1],
+    ],
+    dtype=np.float32,
+)
 
 
 def apply_filter(
@@ -58,6 +66,10 @@ def apply_gaussian_blur(array: NDArray[np.float32]) -> NDArray[np.float32]:
 
 def apply_box_blur(array: NDArray[np.float32]) -> NDArray[np.float32]:
     return apply_filter(array, box_blur_3x3)
+
+
+def apply_outline_filter(array: NDArray[np.float32]) -> NDArray[np.float32]:
+    return apply_filter(array, outline_3x3)
 
 
 def apply_median_filter(array: NDArray[np.float32]) -> NDArray[np.float32]:
