@@ -5,7 +5,6 @@ from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
 from picpy.views.edit_image_view import EditImageView
 from picpy.views.globals.input_dialog import ask_input
-from picpy.views.globals.open_image import load_images_from_dialog
 
 
 class SingleImageController:
@@ -24,16 +23,12 @@ class SingleImageController:
 
         self.get_current_model = get_current_model
         self.set_current_model = set_current_model
+        self.loaded_images_manager.add_listener(self._refresh_view)
         self._bind_events()
         self._refresh_view()
 
     def open_images(self) -> None:
-        new_models = load_images_from_dialog(self.view)
-        if not new_models:
-            return
-        self.models.extend(new_models)
-        self.selected_index = len(self.models) - 1
-        self._refresh_view()
+        self.loaded_images_manager.add_images_from_dialog(self.view)
 
     def on_image_selected(self, index: int) -> None:
         if not 0 <= index < len(self.models):

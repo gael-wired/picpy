@@ -4,7 +4,7 @@ from typing import Any
 
 import ttkbootstrap as ttk
 import ttkbootstrap.constants as c
-from PIL import ImageTk
+from PIL import Image, ImageTk
 
 from picpy.models.image_model import ImageModel
 from picpy.utils.config import config
@@ -25,6 +25,7 @@ class TkImage(ttk.Canvas):
         self.fit_to_container = fit_to_container
         self.image_size: tuple[int | None, int | None] = (None, None)
         self.model = model or ImageModel()
+        self._image: Image.Image | None = None
         self.model.add_listener(listener=self._update_image)
         self._on_click = on_click
 
@@ -54,7 +55,11 @@ class TkImage(ttk.Canvas):
         self._display_image()
 
     def _display_image(self) -> None:
-        image = self.model.get_current_as_pil()
+        image = (
+            self._image
+            if self._image is not None
+            else self.model.get_current_as_pil()
+        )
         if image is None:
             logger.warning("No hay ninguna imagen disponible")
             return
@@ -84,7 +89,17 @@ class TkImage(ttk.Canvas):
     def _update_image(self) -> None:
         self._display_image()
 
+    def set_image(self, image: Image.Image) -> None:
+        self._image = image
+        self._update_image()
+
+    def clear_image(self) -> None:
+        self._image = None
+        self.delete("all")
+        self.photo = None
+
     def set_model(self, model: ImageModel) -> None:
+        self._image = None
         if model is self.model:
             self._update_image()
             return

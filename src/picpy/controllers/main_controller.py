@@ -13,7 +13,7 @@ class MainController:
     def __init__(self, main_view: MainView) -> None:
         self.current_model: ImageModel | None = None
         models: list[ImageModel] = []
-        self.main_view = main_view
+        self.main_view: MainView = main_view
         self.loaded_images_manager = LoadedImagesManager(models=models)
         self.image_controller = SingleImageController(
             main_view.edit_image_view,
