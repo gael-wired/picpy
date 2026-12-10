@@ -1,3 +1,4 @@
+from pathlib import Path
 from tkinter import Misc
 
 from ttkbootstrap import Querybox
@@ -14,10 +15,23 @@ def save_image_from_dialog(parent: Misc, model: ImageModel) -> None:
     """Abre el diálogo de archivos y devuelve un ImageModel por cada imagen válida."""
 
     path = Querybox.get_save_filename(
-        parent=parent, filetypes=IMAGE_FILETYPES, initialdir=HOME_DIR, native=False
+        parent=parent,
+        filetypes=IMAGE_FILETYPES,
+        initialdir=(
+            model.image_metadata.path.parent
+            if model.image_metadata.path is not None
+            else HOME_DIR
+        ),
+        initialfile=(
+            model.image_metadata.path.name
+            if model.image_metadata.path is not None
+            else ""
+        ),
+        native=False,
     )
 
     if not path:
         return
 
     model.save(path)
+    model.image_metadata.path = Path(path)
