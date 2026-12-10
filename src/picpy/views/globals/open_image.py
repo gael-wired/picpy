@@ -14,7 +14,7 @@ IMAGE_FILETYPES = [("Imágenes", "*.png *.jpg *.jpeg *.bmp")]
 def load_images_from_dialog(parent: Misc) -> list[ImageModel]:
     """Abre el diálogo de archivos y devuelve un ImageModel por cada imagen válida."""
     paths = Querybox.get_open_filenames(
-        filetypes=IMAGE_FILETYPES, initialdir=HOME_DIR, native=False
+        parent=parent, filetypes=IMAGE_FILETYPES, initialdir=HOME_DIR, native=False
     )
     models: list[ImageModel] = []
     if not paths:
@@ -26,11 +26,15 @@ def load_images_from_dialog(parent: Misc) -> list[ImageModel]:
             model.load_image(path)
         except FileNotFoundError:
             Messagebox.show_error(
-                title="Error", message=f"No se encontró el archivo:\n{path}"
+                parent=parent,
+                title="Error",
+                message=f"No se encontró el archivo:\n{path}",
             )
         except UnidentifiedImageError:
             Messagebox.show_error(
-                title="Error", message=f"No es una imagen válida:\n{path}"
+                parent=parent,
+                title="Error",
+                message=f"No es una imagen válida:\n{path}",
             )
         else:
             models.append(model)

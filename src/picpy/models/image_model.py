@@ -249,3 +249,12 @@ class ImageModel:
             return
         self._history.popleft()
         self.notify_listeners()
+
+    @logger.catch
+    def save(self, path: Path | str) -> None:
+        image = self.get_current_as_pil()
+        if not image:
+            return
+
+        image.save(fp=path)
+        logger.info(f"Imagen guardada con éxito en {path}")
