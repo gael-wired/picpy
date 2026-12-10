@@ -1,15 +1,21 @@
+from picpy.controllers.loaded_images_manager import LoadedImagesManager
 from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
 from picpy.views.edit_image_view import EditImageView
 from picpy.views.globals.input_dialog import ask_input
 from picpy.views.globals.open_image import load_images_from_dialog
+from picpy.views.globals.save_image import save_image_from_dialog
 
 
 class SingleImageController:
     def __init__(
-        self, edit_image_view: EditImageView, models: list[ImageModel]
+        self,
+        edit_image_view: EditImageView,
+        models: list[ImageModel],
+        loaded_images_manager: LoadedImagesManager,
     ) -> None:
         self.view = edit_image_view
+        self.loaded_images_manager: LoadedImagesManager = loaded_images_manager
         self.models = models
         self.selected_index: int | None = None
         self._bind_events()
@@ -42,6 +48,11 @@ class SingleImageController:
     def _bind_events(self) -> None:
         self.view.set_on_load_image(callback=self.open_images)
         self.view.loaded_images.add_listener(listener=self.on_image_selected)
+
+        self.view.loaded_images.on_delete = self.loaded_images_manager.on_delete
+        self.view.loaded_images.on_shift_down = self.loaded_images_manager.on_shift_down
+        self.view.loaded_images.on_shift_up = self.loaded_images_manager.on_shift_up
+
         self.view.toolbox.add_listener(listener=self.on_tool_selected)
         self.view.filter_toolbox.add_listener(listener=self.on_tool_selected)
 

@@ -6,7 +6,7 @@ from ttkbootstrap import constants as c
 
 from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
-from picpy.views.globals.tk_image import TkImage
+from picpy.views.globals.tk_loaded_image import TkLoadedImage
 
 
 class LoadedImages(ttk.Frame):
@@ -15,11 +15,17 @@ class LoadedImages(ttk.Frame):
         master: Misc,
         padding: int = 2,
         loaded_images: list[ImageModel] | None = None,
+        on_delete: Callable[[int], None] | None = None,
+        on_shift_up: Callable[[int], None] | None = None,
+        on_shift_down: Callable[[int], None] | None = None,
         **kwargs,
     ):
         super().__init__(master, padding=padding, **kwargs)
         self.loaded_images: list[ImageModel] = loaded_images or []
-        self._tk_images: list[TkImage] = []
+        self.on_delete = on_delete
+        self.on_shift_up = on_shift_up
+        self.on_shift_down = on_shift_down
+        self._tk_images: list[TkLoadedImage] = []
         self._listeners: list[Callable[[int], None]] = []
         self.load_button: ttk.Button
         self.scrollable: ttk.ScrolledFrame
@@ -56,11 +62,21 @@ class LoadedImages(ttk.Frame):
             def on_click(_event: Callable, image_index: int = index) -> None:
                 self._notify_listeners(image_index)
 
-            tk_image = TkImage(
-                self.scrollable,
-                image,
+            tk_image = TkLoadedImage(
+                master=self.scrollable,
+                model=image,
                 on_click=on_click,
                 fit_to_container=False,
+                index=index,
+                on_delete=lambda image_index: self._run_image_action(
+                    self.on_delete, image_index
+                ),
+                on_request_shift_up=lambda image_index: self._run_image_action(
+                    self.on_shift_up, image_index
+                ),
+                on_request_shift_down=lambda image_index: self._run_image_action(
+                    self.on_shift_down, image_index
+                ),
             )
             tk_image.pack(fill=c.X, pady=2)
             self._tk_images.append(tk_image)
@@ -76,6 +92,14 @@ class LoadedImages(ttk.Frame):
 
         self.scrollable = ttk.ScrolledFrame(self, auto_hide=False)
         self.scrollable.grid(row=1, column=0, sticky=c.NSEW)
+
+    def _run_image_action(
+        self, action: Callable[[int], None] | None, index: int
+    ) -> None:
+        if action is None:
+            return
+        action(index)
+        self.refresh()
 
 
 if __name__ == "__main__":
