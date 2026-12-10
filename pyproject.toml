@@ -12,6 +12,7 @@ dependencies = [
     "ttkbootstrap==2.2.7",
     "loguru==0.8.0",
     "tkinter-icons[material]==5.1.0",
+    "matplotlib>=3.11.2",
 ]
 
 authors = [{ name = "Gael Gonzalez Mendez", email = "gaelglz032@gmail.com" }]

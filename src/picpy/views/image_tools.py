@@ -3,6 +3,7 @@ from picpy.operations.image_operations import (
     false_color_temperature,
     flip_horizontal,
     flip_vertical,
+    histogram_equalization,
     rotate_90,
 )
 from picpy.operations.pixel_operations import (
@@ -19,6 +20,11 @@ from picpy.views.tools.toolbox import Tool
 
 _TOOLS: list[Tool] = [
     Tool(action="undo", description="Deshacer", icon_name="undo"),
+    Tool(
+        action="histogram",
+        description="Muestra el histograma de la imagen",
+        icon_name="chart-histogram",
+    ),
     Tool(
         action="brightness",
         description="Aumenta el brillo",
@@ -94,6 +100,12 @@ _TOOLS: list[Tool] = [
         description="Convierte la imagen en escala de grises",
         operation=convert_gray_scale,
         icon_name="invert-colors-off",
+    ),
+    Tool(
+        action="histogram_equalization",
+        description="Ecualiza el histograma de la imagen",
+        operation=histogram_equalization,
+        icon_name="chart-histogram",
     ),
     Tool(
         action="false_color_temperature",

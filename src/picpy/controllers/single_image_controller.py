@@ -4,6 +4,7 @@ from picpy.controllers.loaded_images_manager import LoadedImagesManager
 from picpy.models.image_model import ImageModel
 from picpy.utils.logger import logger
 from picpy.views.edit_image_view import EditImageView
+from picpy.views.globals.histogram import show_histogram
 from picpy.views.globals.input_dialog import ask_input
 
 
@@ -65,6 +66,12 @@ class SingleImageController:
             model.undo()
             return
 
+        if action == "histogram":
+            array = model.current_array
+            if array is not None:
+                show_histogram(array=array)
+            return
+
         if tool.operation is None:
             logger.error(f"No existe una operación configurada para '{action}'")
             return
@@ -80,6 +87,12 @@ class SingleImageController:
             logger.debug(f"Se obtuvo un valor {value}")
             if value is None:
                 return
+            if not isinstance(value, (str, float, int)):
+                logger.error(
+                    "El tipo de valor obtenido no es compatible con esta operación"
+                )
+                return
+
             arguments.append(value)
 
         model.apply_operation(tool.operation, *arguments)
